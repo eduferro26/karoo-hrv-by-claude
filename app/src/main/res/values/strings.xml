@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HRV</string>
+    <string name="field_name">RR</string>
+    <string name="field_desc">Tiempo entre latidos y latidos guardados en la actividad</string>
+
+    <string name="status_waiting">En espera</string>
+    <string name="status_searching">Buscando</string>
+    <string name="status_no_band">Sin banda</string>
+    <string name="status_no_permission">Sin permiso</string>
+    <string name="status_reading">Leyendo · %1$s latidos</string>
+    <string name="no_value">--</string>
+    <string name="ms">\u0020ms</string>
+
+    <string name="section_band">Banda de pulso</string>
+    <string name="loading">Consultando Sensores</string>
+    <string name="no_band">Sin banda</string>
+    <string name="no_band_desc">Añádela en Sensores del Karoo</string>
+    <string name="band_by_address">Detectada en Sensores</string>
+    <string name="band_by_name">Se buscará por su nombre</string>
+    <string name="connection">Conexión</string>
+    <string name="connection_ble">Bluetooth</string>
+    <string name="connection_ant">ANT+</string>
+    <string name="connection_other">Otra</string>
+    <string name="section_permissions">Permisos</string>
+    <string name="bluetooth">Bluetooth</string>
+    <string name="allowed">Permitido</string>
+    <string name="not_allowed">Sin permiso</string>
+    <string name="allow_hint">Pulsa y permite</string>
+    <string name="version">Versión %1$s</string>
+</resources>
