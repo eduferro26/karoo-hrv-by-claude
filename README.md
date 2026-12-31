@@ -1,67 +1,13 @@
 # HRV
 
-Extensión para el Hammerhead Karoo 3 que guarda en la actividad el tiempo entre latidos (intervalos RR) de tu banda de pulso.
+Extensión para el Hammerhead Karoo 3 que guarda en la actividad el tiempo entre latidos (RR) de tu banda de pulso.
 
-**Versión 0.1, de prueba.** Probada en el Karoo 3 en reposo. Falta probarla en ruta.
-
-## Qué hace
-
-- **Usa la banda que ya tienes en Sensores del Karoo.** No hay que buscarla ni volver a añadirla.
-- **Trabaja en segundo plano.** Se conecta al iniciar la actividad y se suelta al terminar. Si se corta, se reconecta sola. No hace falta poner el campo en ninguna página.
-- **Comparte la banda con el Karoo.** Los dos la leen a la vez por Bluetooth.
-- **Guarda cada latido en el FIT**, con la precisión original de la banda (1/1024 s).
-- **Campo RR**, opcional, para saber si está funcionando: el último intervalo en ms y los latidos guardados.
+- Usa la banda que ya tienes en Sensores.
+- Trabaja en segundo plano, desde que inicias la actividad hasta que la terminas.
+- Tiene un campo opcional, **RR**, para ver que está funcionando.
 
 ## Instalar
 
-1. Abre en el móvil este enlace y compártelo con la app Hammerhead Companion:
+1. Abre este enlace en el móvil y compártelo con la app Hammerhead Companion:
    `https://github.com/eduferro26/karoo-hrv-by-claude/releases/latest/download/karoo-hrv.apk`
-2. En el Karoo, abre **HRV** desde el menú de apps y pulsa **Bluetooth** para dar el permiso. Tiene que salir tu banda.
-3. Si quieres ver que funciona, añade el campo **RR** a una página de tu perfil.
-
-Da el permiso antes de iniciar la actividad: después, el Karoo no deja abrir los ajustes.
-
-El Karoo avisa de las versiones nuevas por sí solo.
-
-## El campo RR
-
-| El campo dice | Qué pasa |
-|---|---|
-| En espera | La actividad no ha empezado |
-| Buscando | Aún no llegan latidos de la banda |
-| Leyendo | Llegan latidos; el número son los entregados al Karoo para el FIT |
-| Sin banda | No hay ninguna banda de pulso activa en Sensores |
-| Sin permiso | Falta el permiso de Bluetooth |
-
-## Qué se guarda en el FIT
-
-Campos de desarrollador en el mensaje `record`, uno por segundo grabado:
-
-| Campo | Tipo | Qué es |
-|---|---|---|
-| `hrv_orden` | uint32 | Número de orden del primer latido del registro |
-| `hrv_latidos` | uint8 | Cuántos latidos trae el registro, de 0 a 5 |
-| `hrv_rr1` … `hrv_rr5` | uint16 | Intervalos en 1/1024 s, en orden; los que sobran van a 0 |
-
-- Los latidos de una pausa se numeran, pero no se guardan.
-- Una desconexión salta un número, aunque falten más latidos.
-- Los latidos pueden quedar guardados uno o varios segundos después de ocurrir.
-
-## Cómo está organizado
-
-| Archivo | Qué contiene |
-|---|---|
-| `Rr.kt` | Lectura de los intervalos, cola y numeración, sin Android |
-| `RrFit.kt` | Los campos del FIT |
-| `Band.kt` | La banda guardada en Sensores |
-| `BandConnection.kt` | La conexión Bluetooth y la reconexión |
-| `HrvEngine.kt` | Une actividad, banda y FIT |
-| `HrvExtension.kt` | El servicio que arranca el Karoo |
-| `RrDataType.kt` | El campo de datos |
-| `SettingsActivity.kt`, `KarooComponents.kt` | La página de configuración y sus piezas |
-
-Los tests usan datos inventados: tramas de la banda, la cola, la numeración y una banda fingida con pausa, corte y reconexión. También dibujan la configuración y el campo en `app/build/capturas`.
-
-Cada push a la rama por defecto publica una versión con `karoo-hrv.apk` y el `manifest.json` que lee el Karoo para actualizar.
-
-La clave `app/sideload.keystore` es pública a propósito: solo sirve para que cada versión se instale encima de la anterior.
+2. En el Karoo, abre **HRV** y pulsa **Bluetooth** para dar el permiso, antes de iniciar la actividad. Solo se hace una vez, al instalar la app: vale para cualquier banda.
