@@ -44,16 +44,13 @@ class RrTest {
     private fun RrQueue.takeBatch() = peek().also(::confirm)
 
     @Test
-    fun `numera los latidos y cuenta los guardados`() {
+    fun `numera los latidos`() {
         val queue = RrQueue()
         queue.add(listOf(500, 501), recording = true)
-        assertEquals(0, queue.saved)
         assertEquals(Batch(0, listOf(500, 501)), queue.takeBatch())
-        assertEquals(2, queue.saved)
         assertEquals(Batch(2, emptyList()), queue.takeBatch())
         queue.add(listOf(502), recording = true)
         assertEquals(Batch(2, listOf(502)), queue.takeBatch())
-        assertEquals(3, queue.saved)
     }
 
     @Test
@@ -61,7 +58,6 @@ class RrTest {
         val queue = RrQueue()
         queue.add(listOf(500), recording = true)
         assertEquals(queue.peek(), queue.peek())
-        assertEquals(0, queue.saved)
     }
 
     @Test
@@ -81,7 +77,16 @@ class RrTest {
         // Nunca se mezclan en un registro los de antes y los de después del hueco.
         assertEquals(Batch(0, listOf(1)), queue.takeBatch())
         assertEquals(Batch(3, listOf(4)), queue.takeBatch())
-        assertEquals(2, queue.saved)
+    }
+
+    @Test
+    fun `lo que queda en la cola al entrar en pausa no sale al reanudar`() {
+        val queue = RrQueue()
+        queue.add(listOf(1, 2), recording = true)
+        queue.dropPending()
+        queue.add(listOf(3), recording = false)
+        queue.add(listOf(4), recording = true)
+        assertEquals(Batch(3, listOf(4)), queue.takeBatch())
     }
 
     @Test
@@ -102,7 +107,6 @@ class RrTest {
         queue.add(listOf(3), recording = true)
         queue.reset()
         assertEquals(Batch(0, emptyList()), queue.peek())
-        assertEquals(0, queue.saved)
     }
 
     @Test
@@ -123,7 +127,6 @@ class RrTest {
         }
         while (queue.peek().rr.isNotEmpty()) read += queue.takeBatch().rr
         assertEquals((0 until sent).toList(), read)
-        assertEquals(sent.toLong(), queue.saved)
     }
 
     @Test
@@ -132,11 +135,5 @@ class RrTest {
         assertEquals(listOf(70_000.0, 2.0, 761.0, 65_535.0, 0.0, 0.0, 0.0), full.map { it.value })
         assertEquals((0..6).toList(), full.map { it.developerField!!.fieldDefinitionNumber.toInt() })
         assertEquals(listOf(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), Batch(0, emptyList()).toRecord().values.map { it.value })
-    }
-
-    @Test
-    fun `en pantalla se ve en milisegundos`() {
-        assertEquals(1000, rrToMs(1024))
-        assertEquals(742, rrToMs(760))
     }
 }

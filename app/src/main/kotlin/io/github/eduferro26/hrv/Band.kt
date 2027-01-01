@@ -1,5 +1,9 @@
 package io.github.eduferro26.hrv
 
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothProfile
 import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.SavedDevices
 
@@ -23,12 +27,18 @@ data class Band(
         const val ANT = "ANT_PLUS"
         private val ADDRESS = Regex("(?<![0-9A-Fa-f])(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}(?![0-9A-Fa-f])")
 
-        /** La banda activa; si hay varias, primero la que está por Bluetooth. */
-        fun from(saved: SavedDevices): Band? =
+        /** Las bandas activas, primero las que están por Bluetooth. */
+        fun from(saved: SavedDevices): List<Band> =
             saved.devices
                 .filter { it.enabled && DataType.Type.HEART_RATE in it.supportedDataTypes }
                 .sortedByDescending { it.connectionType == BLUETOOTH }
-                .firstOrNull()
-                ?.let { Band(it.id, it.name, it.connectionType) }
+                .map { Band(it.id, it.name, it.connectionType) }
     }
 }
+
+/** La banda de la lista que ya está conectada al Karoo, si hay alguna: es la que se lleva puesta. */
+@SuppressLint("MissingPermission")
+fun BluetoothManager.connectedBand(bands: List<Band>): Pair<BluetoothDevice, Band>? =
+    getConnectedDevices(BluetoothProfile.GATT).firstNotNullOfOrNull { device ->
+        bands.firstOrNull { it.matches(device.address, device.name) }?.let { device to it }
+    }

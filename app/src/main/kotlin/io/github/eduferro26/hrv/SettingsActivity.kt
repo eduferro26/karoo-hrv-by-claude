@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BatteryStd
 import androidx.compose.material.icons.outlined.Bluetooth
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Link
@@ -35,12 +36,18 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import io.hammerhead.karooext.KarooSystemService
 import io.hammerhead.karooext.models.SavedDevices
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
-/** Página de configuración: qué banda se va a leer y si hay permiso. No se conecta a nada. */
+/** Página de configuración: qué banda se va a leer su batería y si hay permiso. */
 class SettingsActivity : ComponentActivity() {
     private val karoo by lazy { KarooSystemService(this) }
     private var loading by mutableStateOf(true)
-    private var band by mutableStateOf<Band?>(null)
+    private var bands by mutableStateOf(emptyList<Band>())
+    private var battery by mutableStateOf<Battery?>(null)
+    private var fresh by mutableStateOf(false)
+    private var reader: BatteryReader? = null
     private var allowed by mutableStateOf(false)
 
     private val askPermission =
@@ -61,13 +68,18 @@ class SettingsActivity : ComponentActivity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
         setContent {
-            SettingsScreen(loading, band, allowed, onAllow = { askPermission.launch(BLUETOOTH_PERMISSIONS) }, onClose = ::finish)
+            SettingsScreen(loading, shownBand(), battery, fresh, allowed, onAllow = { askPermission.launch(BLUETOOTH_PERMISSIONS) }, onClose = ::finish)
         }
         karoo.connect()
         karoo.addConsumer { saved: SavedDevices ->
             runOnUiThread {
-                band = Band.from(saved)
+                val new = Band.from(saved)
                 loading = false
+                if (new != bands) {
+                    bands = new
+                    battery = Battery.last(this, bands)
+                    readBattery()
+                }
             }
         }
     }
@@ -75,7 +87,26 @@ class SettingsActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         allowed = hasBluetoothPermission()
+        readBattery()
     }
+
+    override fun onPause() {
+        reader?.stop()
+        super.onPause()
+    }
+
+    private fun readBattery() {
+        reader?.stop()
+        fresh = false
+        reader =
+            BatteryReader(this, bands) {
+                battery = it
+                fresh = true
+            }.also { it.start() }
+    }
+
+    /** Con varias activas, la de la última lectura: es la que se ha encontrado. */
+    private fun shownBand() = bands.firstOrNull { it.id == battery?.bandId } ?: bands.firstOrNull()
 
     override fun onDestroy() {
         // Fuera del Karoo no hay servicio al que conectarse y desconectar falla.
@@ -88,6 +119,8 @@ class SettingsActivity : ComponentActivity() {
 fun SettingsScreen(
     loading: Boolean,
     band: Band?,
+    battery: Battery?,
+    fresh: Boolean,
     allowed: Boolean,
     onAllow: () -> Unit,
     onClose: () -> Unit,
@@ -97,7 +130,7 @@ fun SettingsScreen(
             KarooTitleBar(stringResource(R.string.app_name))
             Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = KarooBackButtonClearance)) {
                 KarooSectionHeader(stringResource(R.string.section_band))
-                BandRows(loading, band)
+                BandRows(loading, band, battery, fresh)
                 KarooSectionHeader(stringResource(R.string.section_permissions))
                 KarooRow(
                     label = stringResource(R.string.bluetooth),
@@ -124,6 +157,8 @@ fun SettingsScreen(
 private fun BandRows(
     loading: Boolean,
     band: Band?,
+    battery: Battery?,
+    fresh: Boolean,
 ) {
     val icon = Icons.Outlined.FavoriteBorder
     if (loading) {
@@ -146,4 +181,16 @@ private fun BandRows(
             else -> R.string.connection_other
         }
     KarooRow(label = stringResource(R.string.connection), icon = Icons.Outlined.Link, value = stringResource(connection))
+    KarooRow(
+        label = stringResource(R.string.battery),
+        icon = Icons.Outlined.BatteryStd,
+        subLabel =
+            when {
+                battery == null -> stringResource(R.string.battery_never)
+                fresh -> stringResource(R.string.battery_now)
+                else -> SimpleDateFormat("d MMM, H:mm", Locale.forLanguageTag("es-ES")).format(Date(battery.at))
+            },
+        value = battery?.let { stringResource(R.string.percent, it.percent) } ?: stringResource(R.string.no_value),
+        valueColor = if (battery?.low == true) KarooColors.Error else KarooColors.Text,
+    )
 }

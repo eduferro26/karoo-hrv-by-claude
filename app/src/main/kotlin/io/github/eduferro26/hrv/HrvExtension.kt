@@ -5,12 +5,10 @@ import io.hammerhead.karooext.extension.KarooExtension
 import io.hammerhead.karooext.internal.Emitter
 import io.hammerhead.karooext.models.FitEffect
 
-/** Servicio que arranca el Karoo: mantiene vivo el [HrvEngine] y ofrece el campo y el FIT. */
+/** Servicio que arranca el Karoo: mantiene vivo el [HrvEngine] y escribe en el FIT. */
 class HrvExtension : KarooExtension("hrv", BuildConfig.VERSION_NAME) {
     private val karoo by lazy { KarooSystemService(applicationContext) }
     private val engine by lazy { HrvEngine(applicationContext, karoo) }
-
-    override val types by lazy { listOf(RrDataType(engine::state, extension)) }
 
     override fun onCreate() {
         super.onCreate()

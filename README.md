@@ -4,7 +4,7 @@ Extensión para el Hammerhead Karoo 3 que guarda en la actividad el tiempo entre
 
 - Usa la banda que ya tienes en Sensores.
 - Trabaja en segundo plano, desde que inicias la actividad hasta que la terminas.
-- Tiene un campo opcional, **RR**, para ver que está funcionando.
+- Avisa si la pila de la banda está al 40 % o menos: al abrir un perfil y al terminar la actividad.
 
 ## Instalar
 

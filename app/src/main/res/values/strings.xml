@@ -1,16 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">HRV</string>
-    <string name="field_name">RR</string>
-    <string name="field_desc">Tiempo entre latidos y latidos guardados en la actividad</string>
-
-    <string name="status_waiting">En espera</string>
-    <string name="status_searching">Buscando</string>
-    <string name="status_no_band">Sin banda</string>
-    <string name="status_no_permission">Sin permiso</string>
-    <string name="status_reading">Leyendo · %1$s latidos</string>
     <string name="no_value">--</string>
-    <string name="ms">\u0020ms</string>
 
     <string name="section_band">Banda de pulso</string>
     <string name="loading">Consultando Sensores</string>
@@ -22,10 +13,20 @@
     <string name="connection_ble">Bluetooth</string>
     <string name="connection_ant">ANT+</string>
     <string name="connection_other">Otra</string>
+    <string name="battery">Batería</string>
+    <string name="battery_now">Leída ahora</string>
+    <string name="battery_never">Sin leer todavía</string>
+    <string name="percent">%1$d %%</string>
     <string name="section_permissions">Permisos</string>
     <string name="bluetooth">Bluetooth</string>
     <string name="allowed">Permitido</string>
     <string name="not_allowed">Sin permiso</string>
     <string name="allow_hint">Pulsa y permite</string>
     <string name="version">Versión %1$s</string>
+
+    <!-- El Karoo corta el título hacia los 17 caracteres y el detalle hacia los 36. -->
+    <string name="alert_title">Pila al %1$d %%</string>
+    <string name="alert_detail">Cambia la pila de la banda</string>
+    <string name="card_message">Pila de la banda al %1$d %%</string>
+    <string name="card_detail">Cambia la pila</string>
 </resources>

@@ -32,17 +32,15 @@ class RrQueue {
     private val pending = ArrayDeque<Pair<Long, Int>>()
     private var next = 0L
 
-    /** Latidos ya entregados al Karoo para el FIT. */
-    @get:Synchronized
-    var saved = 0L
-        private set
-
     @Synchronized
     fun reset() {
         pending.clear()
         next = 0
-        saved = 0
     }
+
+    /** Al entrar en pausa: lo que no dio tiempo a escribir saldría al reanudar, fuera de su sitio. */
+    @Synchronized
+    fun dropPending() = pending.clear()
 
     @Synchronized
     fun add(
@@ -71,7 +69,6 @@ class RrQueue {
     @Synchronized
     fun confirm(batch: Batch) {
         while (pending.isNotEmpty() && pending.first().first < batch.first + batch.rr.size) pending.removeFirst()
-        saved += batch.rr.size
     }
 
     companion object {

@@ -33,12 +33,14 @@ fun Context.hasBluetoothPermission() = BLUETOOTH_PERMISSIONS.all { checkSelfPerm
  * El Karoo puede estar usando la misma banda a la vez. Por eso nunca se le ordena dejar de enviar
  * datos: al terminar solo se suelta nuestra parte de la conexión.
  *
+ * Con varias bandas activas usa la que ya está conectada al Karoo; si no, la que aparezca.
+ *
  * Todo ocurre en el hilo principal; los avisos del Bluetooth llegan por otros y se pasan a él.
  */
 @SuppressLint("MissingPermission")
 class BandConnection(
     private val context: Context,
-    private val band: Band,
+    private val bands: List<Band>,
     private val onRr: (List<Int>) -> Unit,
     private val onLost: () -> Unit,
 ) {
@@ -48,6 +50,7 @@ class BandConnection(
     private var gatt: BluetoothGatt? = null
     private var scanner: BluetoothLeScanner? = null
     private var receiving = false
+    private var directTries = 0
 
     private val connectRunnable = Runnable { connect() }
     private val scanTimeout = Runnable { scanEnded() }
@@ -70,7 +73,7 @@ class BandConnection(
             return
         }
         // Si el Karoo ya está conectado a la banda, Android la conoce y no hace falta buscarla.
-        val known = bluetooth.getConnectedDevices(BluetoothProfile.GATT).firstOrNull { band.matches(it.address, it.name) }
+        val known = bluetooth.connectedBand(bands)?.first
         if (known != null) open(known) else scan()
     }
 
@@ -93,8 +96,9 @@ class BandConnection(
     private fun scanEnded() {
         stopScan()
         // No se ha visto, pero con la dirección aún se puede intentar directamente.
-        val address = band.address
-        if (address != null) open(bluetooth.adapter.getRemoteDevice(address)) else retry("no se ve la banda")
+        val addresses = bands.mapNotNull { it.address }
+        if (addresses.isEmpty()) return retry("no se ve la banda")
+        open(bluetooth.adapter.getRemoteDevice(addresses[directTries++ % addresses.size]))
     }
 
     private val scanCallback =
@@ -104,7 +108,8 @@ class BandConnection(
                 result: ScanResult,
             ) {
                 handler.post {
-                    if (scanner != null && band.matches(result.device.address, result.scanRecord?.deviceName ?: result.device.name)) {
+                    val name = result.scanRecord?.deviceName ?: result.device.name
+                    if (scanner != null && bands.any { it.matches(result.device.address, name) }) {
                         stopScan()
                         open(result.device)
                     }

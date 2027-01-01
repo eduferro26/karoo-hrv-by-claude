@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Aviso de pila baja: los mismos colores que en karoo-tempoguard. -->
+    <color name="alert_background">#C8102E</color>
+    <color name="alert_text">#FFFFFF</color>
+
     <!-- Las pantallas de ajustes del Karoo son siempre claras; el resto lo pinta Compose. -->
     <style name="Theme.Hrv" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@android:color/white</item>

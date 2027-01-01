@@ -45,7 +45,7 @@ jobs:
           import json, os
           run = int(os.environ["GITHUB_RUN_NUMBER"])
           m = json.load(open("app/manifest.json"))
-          m["latestVersion"] = f"0.1.0-b{run}"
+          m["latestVersion"] = f"0.2.0-b{run}"
           m["latestVersionCode"] = 1 + run
           json.dump(m, open("manifest.json", "w"), indent=4, ensure_ascii=False)
           PY
@@ -60,8 +60,8 @@ jobs:
         if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: v0.1.0-b${{ github.run_number }}
-          name: HRV 0.1.0 (compilación ${{ github.run_number }})
+          tag_name: v0.2.0-b${{ github.run_number }}
+          name: HRV 0.2.0 (compilación ${{ github.run_number }})
           target_commitish: ${{ github.sha }}
           files: |
             karoo-hrv.apk

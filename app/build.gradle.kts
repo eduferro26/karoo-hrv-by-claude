@@ -14,7 +14,7 @@ android {
         // Cada compilación de GitHub sube el número, así se instala encima de la anterior.
         val ciBuild = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
         versionCode = 1 + ciBuild
-        versionName = if (ciBuild > 0) "0.1.0-b$ciBuild" else "0.1.0"
+        versionName = if (ciBuild > 0) "0.2.0-b$ciBuild" else "0.2.0"
     }
 
     signingConfigs {
@@ -41,7 +41,6 @@ android {
     buildFeatures {
         buildConfig = true
         // La pantalla de ajustes usa Compose, como en karoo-tempoguard.
-        // El campo de datos no: son textos de Android.
         compose = true
     }
     testOptions {
